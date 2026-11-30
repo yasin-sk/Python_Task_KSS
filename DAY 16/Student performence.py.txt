@@ -1,0 +1,93 @@
+ # Student Performance Dashboard
+Scenario:
+A school records marks of students in one subject:
+marks = np.array([45, 67, 89, 56, 72, 91, 38])
+students = ["A", "B", "C", "D", "E", "F", "G"]
+Task:
+● Convert to Pandas DataFrame
+● Plot:
+○ Line graph → trend of marks
+○ Bar chart → student vs marks
+○ Pie chart → Pass (>50) vs Fail
+○ Histogram → distribution of marks
+○ Scatter plot → index vs marks
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+marks = np.array([45, 67, 89, 56, 72, 91, 38])
+students = ["A", "B", "C", "D", "E", "F", "G"]
+
+# 2. Convert to Pandas DataFrame
+df = pd.DataFrame({
+    "Student": students,
+    "Marks": marks,
+    "Status": np.where(marks > 50, "Pass", "Fail"),
+})
+
+print("Student Performance DataFrame:")
+print(df)
+
+# 3. Create Dashboard Layout (2 rows, 3 columns)
+fig, axes = plt.subplots(2, 3, figsize=(16, 9))
+fig.suptitle("Student Performance Dashboard", fontsize=16, fontweight="bold")
+
+# Plot 1: Line Graph -> Trend of marks
+axes[0, 0].plot(
+    df["Student"], df["Marks"], marker="o", color="royalblue", linewidth=2
+)
+axes[0, 0].set_title("Trend of Marks")
+axes[0, 0].set_xlabel("Student")
+axes[0, 0].set_ylabel("Marks")
+axes[0, 0].grid(True, linestyle="--", alpha=0.6)
+
+# Plot 2: Bar Chart -> Student vs Marks
+bars = axes[0, 1].bar(df["Student"], df["Marks"], color="teal")
+axes[0, 1].set_title("Student vs Marks")
+axes[0, 1].set_xlabel("Student")
+axes[0, 1].set_ylabel("Marks")
+axes[0, 1].set_ylim(0, 105)
+axes[0, 1].bar_label(bars, padding=3)
+
+# Plot 3: Pie Chart -> Pass (>50) vs Fail
+status_counts = df["Status"].value_counts()
+axes[0, 2].pie(
+    status_counts,
+    labels=status_counts.index,
+    autopct="%1.1f%%",
+    startangle=90,
+    colors=["#4CAF50", "#F44336"],
+)
+axes[0, 2].set_title("Pass (>50) vs Fail")
+
+# Plot 4: Histogram -> Distribution of marks
+axes[1, 0].hist(
+    df["Marks"],
+    bins=[0, 20, 40, 60, 80, 100],
+    color="mediumpurple",
+    edgecolor="black",
+)
+axes[1, 0].set_title("Distribution of Marks")
+axes[1, 0].set_xlabel("Marks Range")
+axes[1, 0].set_ylabel("Number of Students")
+
+# Plot 5: Scatter Plot -> Index vs Marks
+axes[1, 1].scatter(df.index, df["Marks"], color="darkorange", s=80)
+axes[1, 1].set_title("Index vs Marks")
+axes[1, 1].set_xlabel("Index")
+axes[1, 1].set_ylabel("Marks")
+axes[1, 1].set_xticks(df.index)
+axes[1, 1].grid(True, linestyle="--", alpha=0.6)
+
+# Hide the unused 6th subplot
+axes[1, 2].axis("off")
+
+plt.tight_layout()
+plt.show()
+
+
+
+

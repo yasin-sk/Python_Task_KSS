@@ -1,0 +1,69 @@
+ # Data Cleaning + Visualization
+Scenario:
+data = np.array([100, np.nan, 200, 150, np.nan, 300])
+Task:
+1. Convert to Pandas Series
+2. Replace NaN with mean
+3. Plot:
+○ Line graph of cleaned data
+○ Bar chart of values > average
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+data = np.array((100, np.nan, 200, 150, np.nan, 300))
+
+# 2. Convert to Pandas Series
+s = pd.Series(data, name="Values")
+
+# 3. Replace NaN with the mean (mean = 187.5)
+mean_val = s.mean()
+cleaned_s = s.fillna(mean_val)
+
+print("Cleaned Pandas Series:")
+print(cleaned_s)
+
+# Filter values strictly greater than the average (200.0 and 300.0)
+above_avg = cleaned_s[cleaned_s > mean_val]
+
+# 4. Plot Line Graph and Bar Chart in Subplots
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
+fig.suptitle("Data Cleaning & Visualization", fontsize=15, fontweight="bold")
+
+# Plot 1: Line graph of cleaned data
+ax1.plot(
+    cleaned_s.index,
+    cleaned_s.values,
+    marker="o",
+    color="royalblue",
+    linewidth=2.5,
+)
+ax1.axhline(
+    mean_val,
+    color="gray",
+    linestyle="--",
+    label=f"Mean ({mean_val:.1f})",
+)
+ax1.set_title("Cleaned Data Trend")
+ax1.set_xlabel("Index")
+ax1.set_ylabel("Value")
+ax1.set_xticks(cleaned_s.index)
+ax1.legend()
+ax1.grid(True, linestyle="--", alpha=0.6)
+
+# Plot 2: Bar chart of values > average
+bars = ax2.bar(
+    above_avg.index.astype(str), above_avg.values, color="teal", width=0.4
+)
+ax2.set_title(f"Values > Average ({mean_val:.1f})")
+ax2.set_xlabel("Index")
+ax2.set_ylabel("Value")
+ax2.set_ylim(0, 340)
+ax2.bar_label(bars, padding=3)
+ax2.grid(axis="y", linestyle="--", alpha=0.6)
+
+plt.tight_layout()
+plt.show()

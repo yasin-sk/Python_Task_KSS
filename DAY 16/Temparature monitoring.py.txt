@@ -1,0 +1,86 @@
+ # Temperature Monitoring System
+Scenario:
+temps = np.array([28, 30, 32, 35, 33, 31, 29])
+days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+Task:
+● Create DataFrame
+● Plot:
+○ Line graph → daily temperature trend
+○ Bar chart → day-wise temperature
+○ Pie chart → proportion of high (>30) vs low temps
+○ Histogram → temperature frequency
+○ Scatter plot → day index vs temperature
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+temps = np.array((28, 30, 32, 35, 33, 31, 29))
+days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+# 2. Create Pandas DataFrame
+df = pd.DataFrame({
+    "Day": days,
+    "Temperature": temps,
+    "Category": np.where(temps > 30, "High (>30°C)", "Low (≤30°C)"),
+})
+
+print("Temperature Monitoring DataFrame:")
+print(df)
+
+# 3. Create Dashboard Layout and unpack each subplot directly
+fig, ((ax1, ax2, ax3), (ax4, ax5, ax6)) = plt.subplots(2, 3, figsize=(16, 9))
+fig.suptitle(
+    "Temperature Monitoring System Dashboard", fontsize=16, fontweight="bold"
+)
+
+# Plot 1: Line Graph -> Daily temperature trend
+ax1.plot(
+    df["Day"], df["Temperature"], marker="o", color="crimson", linewidth=2
+)
+ax1.set_title("Daily Temperature Trend")
+ax1.set_xlabel("Day")
+ax1.set_ylabel("Temperature (°C)")
+ax1.grid(True, linestyle="--", alpha=0.6)
+
+# Plot 2: Bar Chart -> Day-wise temperature
+bars = ax2.bar(df["Day"], df["Temperature"], color="teal")
+ax2.set_title("Day-wise Temperature")
+ax2.set_xlabel("Day")
+ax2.set_ylabel("Temperature (°C)")
+ax2.set_ylim(0, 40)
+ax2.bar_label(bars, padding=3)
+
+# Plot 3: Pie Chart -> Proportion of high (>30) vs low temps
+cat_counts = df["Category"].value_counts()
+ax3.pie(
+    cat_counts.values,
+    labels=cat_counts.index,
+    autopct="%1.1f%%",
+    startangle=90,
+    colors=["#FF7043", "#42A5F5"],
+)
+ax3.set_title("High (>30°C) vs Low (≤30°C) Temps")
+
+# Plot 4: Histogram -> Temperature frequency
+ax4.hist(df["Temperature"], bins=4, color="mediumpurple", edgecolor="black")
+ax4.set_title("Temperature Frequency")
+ax4.set_xlabel("Temperature Range (°C)")
+ax4.set_ylabel("Number of Days")
+
+# Plot 5: Scatter Plot -> Day index vs temperature
+ax5.scatter(df.index, df["Temperature"], color="darkorange", s=80)
+ax5.set_title("Day Index vs Temperature")
+ax5.set_xlabel("Day Index")
+ax5.set_ylabel("Temperature (°C)")
+ax5.set_xticks(df.index)
+ax5.grid(True, linestyle="--", alpha=0.6)
+
+# Hide the unused 6th subplot
+ax6.axis("off")
+
+plt.tight_layout()
+plt.show()
+

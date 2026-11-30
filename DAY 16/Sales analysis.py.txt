@@ -1,0 +1,84 @@
+ # Monthly Sales Analysis
+Scenario:
+sales = np.array([100, 150, 200, 180, 220, 300])
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+Task:
+● Create DataFrame
+● Plot:
+○ Line graph → sales trend
+○ Bar chart → month-wise comparison
+○ Pie chart → contribution of each month
+○ Histogram → frequency of sales values
+○ Scatter plot → month index vs sales
+
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+sales = np.array([100, 150, 200, 180, 220, 300])
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+
+# 2. Create Pandas DataFrame
+df = pd.DataFrame({"Month": months, "Sales": sales})
+
+print("Monthly Sales DataFrame:")
+print(df)
+
+# 3. Create Dashboard Layout (2 rows, 3 columns)
+fig, axes = plt.subplots(2, 3, figsize=(16, 9))
+fig.suptitle("Monthly Sales Analysis Dashboard", fontsize=16, fontweight="bold")
+
+# Plot 1: Line Graph -> Sales trend
+axes[0, 0].plot(
+    df["Month"], df["Sales"], marker="o", color="royalblue", linewidth=2
+)
+axes[0, 0].set_title("Sales Trend")
+axes[0, 0].set_xlabel("Month")
+axes[0, 0].set_ylabel("Sales")
+axes[0, 0].grid(True, linestyle="--", alpha=0.6)
+
+# Plot 2: Bar Chart -> Month-wise comparison
+bars = axes[0, 1].bar(df["Month"], df["Sales"], color="teal")
+axes[0, 1].set_title("Month-wise Comparison")
+axes[0, 1].set_xlabel("Month")
+axes[0, 1].set_ylabel("Sales")
+axes[0, 1].set_ylim(0, 340)
+axes[0, 1].bar_label(bars, padding=3)
+
+# Plot 3: Pie Chart -> Contribution of each month
+axes[0, 2].pie(
+    df["Sales"],
+    labels=df["Month"],
+    autopct="%1.1f%%",
+    startangle=90,
+    colors=plt.cm.Paired.colors,
+)
+axes[0, 2].set_title("Contribution of Each Month")
+
+# Plot 4: Histogram -> Frequency of sales values
+axes[1, 0].hist(
+    df["Sales"],
+    bins=[100, 150, 200, 250, 300],
+    color="mediumpurple",
+    edgecolor="black",
+)
+axes[1, 0].set_title("Frequency of Sales Values")
+axes[1, 0].set_xlabel("Sales Range")
+axes[1, 0].set_ylabel("Frequency (Months)")
+
+# Plot 5: Scatter Plot -> Month index vs sales
+axes[1, 1].scatter(df.index, df["Sales"], color="darkorange", s=80)
+axes[1, 1].set_title("Month Index vs Sales")
+axes[1, 1].set_xlabel("Month Index")
+axes[1, 1].set_ylabel("Sales")
+axes[1, 1].set_xticks(df.index)
+axes[1, 1].grid(True, linestyle="--", alpha=0.6)
+
+# Hide the unused 6th subplot
+axes[1, 2].axis("off")
+
+plt.tight_layout()
+plt.show()

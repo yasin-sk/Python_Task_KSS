@@ -1,0 +1,88 @@
+ #  Product Sales & Profit Analysis
+Scenario:
+sales = np.array([200, 300, 250, 400, 350])
+profit = np.array([50, 70, 60, 90, 80])
+products = ["A", "B", "C", "D", "E"]
+Task:
+● Create DataFrame
+● Plot:
+○ Line graph → sales trend
+○ Bar chart → product vs sales
+○ Pie chart → sales contribution
+○ Histogram → profit distribution
+○ Scatter plot → sales vs profit
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+sales = np.array((200, 300, 250, 400, 350))
+profit = np.array((50, 70, 60, 90, 80))
+products = ["A", "B", "C", "D", "E"]
+
+# 2. Create Pandas DataFrame
+df = pd.DataFrame({"Product": products, "Sales": sales, "Profit": profit})
+
+print("Product Sales & Profit DataFrame:")
+print(df)
+
+# 3. Create Dashboard Layout and unpack each subplot directly
+fig, ((ax1, ax2, ax3), (ax4, ax5, ax6)) = plt.subplots(2, 3, figsize=(16, 9))
+fig.suptitle(
+    "Product Sales & Profit Analysis Dashboard", fontsize=16, fontweight="bold"
+)
+
+# Plot 1: Line Graph -> Sales trend
+ax1.plot(
+    df["Product"], df["Sales"], marker="o", color="royalblue", linewidth=2
+)
+ax1.set_title("Sales Trend")
+ax1.set_xlabel("Product")
+ax1.set_ylabel("Sales")
+ax1.grid(True, linestyle="--", alpha=0.6)
+
+# Plot 2: Bar Chart -> Product vs sales
+bars = ax2.bar(df["Product"], df["Sales"], color="teal")
+ax2.set_title("Product vs Sales")
+ax2.set_xlabel("Product")
+ax2.set_ylabel("Sales")
+ax2.set_ylim(0, 450)
+ax2.bar_label(bars, padding=3)
+
+# Plot 3: Pie Chart -> Sales contribution
+ax3.pie(
+    df["Sales"],
+    labels=df["Product"],
+    autopct="%1.1f%%",
+    startangle=90,
+    colors=plt.cm.Set2.colors,
+)
+ax3.set_title("Sales Contribution")
+
+# Plot 4: Histogram -> Profit distribution
+ax4.hist(df["Profit"], bins=4, color="mediumpurple", edgecolor="black")
+ax4.set_title("Profit Distribution")
+ax4.set_xlabel("Profit Range")
+ax4.set_ylabel("Number of Products")
+
+# Plot 5: Scatter Plot -> Sales vs profit
+ax5.scatter(df["Sales"], df["Profit"], color="darkorange", s=80)
+for i, txt in enumerate(df["Product"]):
+    ax5.annotate(
+        txt,
+        (df["Sales"].iloc[i], df["Profit"].iloc[i]),
+        xytext=(5, 5),
+        textcoords="offset points",
+    )
+ax5.set_title("Sales vs Profit")
+ax5.set_xlabel("Sales")
+ax5.set_ylabel("Profit")
+ax5.grid(True, linestyle="--", alpha=0.6)
+
+# Hide the unused 6th subplot
+ax6.axis("off")
+
+plt.tight_layout()
+plt.show()

@@ -1,0 +1,58 @@
+ # Multi-Line Graph for Sales Comparison
+Scenario:
+data = {
+"Month": ["Jan", "Feb", "Mar"],
+"Store_A": [100, 150, 200],
+"Store_B": [90, 140, 210]
+}
+Task:
+● Create DataFrame
+● Plot two line graphs on same plot
+● Add legend
+
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+# 1. Input Data
+data = {
+    "Month": ["Jan", "Feb", "Mar"],
+    "Store_A": (100, 150, 200),
+    "Store_B": (90, 140, 210),
+}
+
+# 2. Create Pandas DataFrame
+df = pd.DataFrame(data)
+
+print("Store Sales Comparison DataFrame:")
+print(df)
+
+# 3. Plot Multi-Line Graph on Same Axes
+plt.figure(figsize=(8, 5))
+plt.plot(
+    df["Month"],
+    df["Store_A"],
+    marker="o",
+    color="royalblue",
+    linewidth=2.5,
+    label="Store A",
+)
+plt.plot(
+    df["Month"],
+    df["Store_B"],
+    marker="s",
+    color="darkorange",
+    linewidth=2.5,
+    label="Store B",
+)
+
+# 4. Add Title, Labels, Grid, and Legend
+plt.title("Monthly Sales Comparison: Store A vs Store B", fontsize=14, fontweight="bold")
+plt.xlabel("Month", fontsize=12)
+plt.ylabel("Sales", fontsize=12)
+plt.legend()
+plt.grid(True, linestyle="--", alpha=0.6)
+
+# Display the graph
+plt.tight_layout()
+plt.show()

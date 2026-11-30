@@ -1,0 +1,44 @@
+ # Temperature Trend Line Plot
+Scenario:
+Daily temperatures:
+temps = np.array([28, 30, 32, 31, 29])
+Task:
+● Convert into Pandas Series
+● Plot a line graph
+● Add title and grid
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+temps = np.array((28, 30, 32, 31, 29))
+
+# 2. Convert into Pandas Series
+temp_series = pd.Series(
+    temps, index=["Day 1", "Day 2", "Day 3", "Day 4", "Day 5"], name="Temperature"
+)
+
+print("Daily Temperature Series:")
+print(temp_series)
+
+# 3. Plot Line Graph
+plt.figure(figsize=(8, 5))
+plt.plot(
+    temp_series.index,
+    temp_series.values,
+    marker="o",
+    color="crimson",
+    linewidth=2.5,
+)
+
+# 4. Add Title, Labels, and Grid
+plt.title("Daily Temperature Trend", fontsize=14, fontweight="bold")
+plt.xlabel("Day", fontsize=12)
+plt.ylabel("Temperature (°C)", fontsize=12)
+plt.grid(True, linestyle="--", alpha=0.6)
+
+# Display the graph
+plt.tight_layout()
+plt.show()

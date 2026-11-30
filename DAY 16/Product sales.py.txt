@@ -1,0 +1,40 @@
+ # Product Sales Bar Chart
+Scenario:
+products = ["Pen", "Book", "Pencil"]
+sales = np.array([50, 80, 40])
+Task:
+● Create DataFrame
+● Plot bar chart
+● Add labels and title
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+products = ["Pen", "Book", "Pencil"]
+sales = np.array((50, 80, 40))
+
+# 2. Create Pandas DataFrame
+df = pd.DataFrame({"Product": products, "Sales": sales})
+
+print("Product Sales DataFrame:")
+print(df)
+
+# 3. Plot Bar Chart
+plt.figure(figsize=(7, 5))
+bars = plt.bar(df["Product"], df["Sales"], color="steelblue", width=0.5)
+
+# 4. Add Title, Labels, and Value Annotations
+plt.title("Product Sales Comparison", fontsize=14, fontweight="bold")
+plt.xlabel("Products", fontsize=12)
+plt.ylabel("Sales", fontsize=12)
+plt.ylim(0, 95)
+plt.bar_label(bars, padding=3)
+plt.grid(axis="y", linestyle="--", alpha=0.6)
+
+# Display the chart
+plt.tight_layout()
+plt.show()
+

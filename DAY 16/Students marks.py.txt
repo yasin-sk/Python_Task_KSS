@@ -1,0 +1,41 @@
+ # Student Marks Bar Chart
+Scenario:
+Marks of students:
+names = ["A", "B", "C", "D"]
+marks = np.array([70, 85, 60, 90])
+Task:
+● Create a DataFrame
+● Plot a bar graph
+● Show student names on X-axis
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+names = ["A", "B", "C", "D"]
+marks = np.array((70, 85, 60, 90))
+
+# 2. Create Pandas DataFrame
+df = pd.DataFrame({"Student": names, "Marks": marks})
+
+print("Student Marks DataFrame:")
+print(df)
+
+# 3. Plot Bar Chart
+plt.figure(figsize=(8, 5))
+bars = plt.bar(df["Student"], df["Marks"], color="teal", width=0.5)
+
+# 4. Add Title, Labels, and Value Annotations
+plt.title("Student Marks Comparison", fontsize=14, fontweight="bold")
+plt.xlabel("Student Names", fontsize=12)
+plt.ylabel("Marks", fontsize=12)
+plt.ylim(0, 100)
+plt.bar_label(bars, padding=3)
+plt.grid(axis="y", linestyle="--", alpha=0.6)
+
+# Display the chart
+plt.tight_layout()
+plt.show()
+

@@ -1,0 +1,40 @@
+ #  Monthly Sales Line Graph
+Scenario:
+A shop records monthly sales:
+sales = np.array([100, 150, 200, 250, 300])
+months = ["Jan", "Feb", "Mar", "Apr", "May"]
+Task:
+● Convert data into a Pandas DataFrame
+● Plot a line graph
+● Label X-axis as months and Y-axis as sales
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+sales = np.array((100, 150, 200, 250, 300))
+months = ["Jan", "Feb", "Mar", "Apr", "May"]
+
+# 2. Convert into Pandas DataFrame
+df = pd.DataFrame({"Month": months, "Sales": sales})
+
+print("Monthly Sales DataFrame:")
+print(df)
+
+# 3. Plot Line Graph
+plt.figure(figsize=(8, 5))
+plt.plot(
+    df["Month"], df["Sales"], marker="o", color="royalblue", linewidth=2.5
+)
+
+# 4. Add Title and Axis Labels
+plt.title("Monthly Sales Trend", fontsize=14, fontweight="bold")
+plt.xlabel("Months", fontsize=12)
+plt.ylabel("Sales", fontsize=12)
+plt.grid(True, linestyle="--", alpha=0.6)
+
+# Display the graph
+plt.tight_layout()
+plt.show()

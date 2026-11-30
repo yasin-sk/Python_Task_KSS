@@ -1,0 +1,80 @@
+ # Employee Salary Insights
+Scenario:
+salaries = np.array([25000, 30000, 28000, 40000, 50000, 35000])
+departments = ["HR", "IT", "HR", "IT", "Sales", "Sales"]
+Task:
+● Convert into DataFrame
+● Plot:
+○ Line graph → salary trend
+○ Bar chart → department-wise salary comparison
+○ Pie chart → department distribution
+○ Histogram → salary distribution
+○ Scatter plot → index vs salary
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+salaries = np.array((25000, 30000, 28000, 40000, 50000, 35000))
+departments = ["HR", "IT", "HR", "IT", "Sales", "Sales"]
+
+# 2. Convert into Pandas DataFrame
+df = pd.DataFrame({"Department": departments, "Salary": salaries})
+
+print("Employee Salary DataFrame:")
+print(df)
+
+# 3. Create Dashboard Layout (2 rows, 3 columns)
+fig, axes = plt.subplots(2, 3, figsize=(16, 9))
+fig.suptitle("Employee Salary Insights Dashboard", fontsize=16, fontweight="bold")
+ax = axes.flat  # Flattens the 2x3 grid into simple 0-5 indexing
+
+# Plot 1: Line Graph -> Salary trend
+ax[0].plot(df.index, df["Salary"], marker="o", color="royalblue", linewidth=2)
+ax[0].set_title("Salary Trend")
+ax[0].set_xlabel("Employee Index")
+ax[0].set_ylabel("Salary")
+ax[0].set_xticks(df.index)
+ax[0].grid(True, linestyle="--", alpha=0.6)
+
+# Plot 2: Bar Chart -> Department-wise average salary comparison
+dept_avg = df.groupby("Department")["Salary"].mean()
+bars = ax[1].bar(dept_avg.index, dept_avg.values, color="teal")
+ax[1].set_title("Department-wise Average Salary")
+ax[1].set_xlabel("Department")
+ax[1].set_ylabel("Average Salary")
+ax[1].set_ylim(0, 50000)
+ax[1].bar_label(bars, padding=3)
+
+# Plot 3: Pie Chart -> Department distribution
+dept_counts = df["Department"].value_counts()
+ax[2].pie(
+    dept_counts.values,
+    labels=dept_counts.index,
+    autopct="%1.1f%%",
+    startangle=90,
+    colors=["#4CAF50", "#2196F3", "#FF9800"],
+)
+ax[2].set_title("Department Distribution")
+
+# Plot 4: Histogram -> Salary distribution
+ax[3].hist(df["Salary"], bins=4, color="mediumpurple", edgecolor="black")
+ax[3].set_title("Salary Distribution")
+ax[3].set_xlabel("Salary Range")
+ax[3].set_ylabel("Number of Employees")
+
+# Plot 5: Scatter Plot -> Index vs salary
+ax[4].scatter(df.index, df["Salary"], color="darkorange", s=80)
+ax[4].set_title("Index vs Salary")
+ax[4].set_xlabel("Employee Index")
+ax[4].set_ylabel("Salary")
+ax[4].set_xticks(df.index)
+ax[4].grid(True, linestyle="--", alpha=0.6)
+
+# Hide the unused 6th subplot
+ax[5].axis("off")
+
+plt.tight_layout()
+plt.show()

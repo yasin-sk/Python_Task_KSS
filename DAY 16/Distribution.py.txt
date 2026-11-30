@@ -1,0 +1,41 @@
+ # Expense Distribution Pie Chart
+Scenario:
+Monthly expenses:
+expenses = np.array([500, 300, 200])
+labels = ["Food", "Rent", "Travel"]
+Task:
+● Create a pie chart
+● Show percentage distribution
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+expenses = np.array((500, 300, 200))
+labels = ["Food", "Rent", "Travel"]
+
+# 2. Create Pandas DataFrame
+df = pd.DataFrame({"Category": labels, "Expense": expenses})
+
+print("Monthly Expense DataFrame:")
+print(df)
+
+# 3. Plot Pie Chart
+plt.figure(figsize=(7, 7))
+plt.pie(
+    df["Expense"],
+    labels=df["Category"],
+    autopct="%1.1f%%",
+    startangle=90,
+    colors=["#4CAF50", "#2196F3", "#FF9800"],
+)
+
+# 4. Add Title and Ensure Circular Shape
+plt.title("Monthly Expense Distribution", fontsize=14, fontweight="bold")
+plt.axis("equal")
+
+# Display the chart
+plt.tight_layout()
+plt.show()

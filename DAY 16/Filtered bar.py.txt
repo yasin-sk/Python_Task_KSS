@@ -1,0 +1,44 @@
+ # Filtered Bar Chart
+Scenario:
+marks = np.array([45, 80, 60, 30, 90])
+names = ["A", "B", "C", "D", "E"]
+Task:
+● Convert to DataFrame
+● Filter students with marks > 50
+● Plot bar chart only for filtered students
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+marks = np.array((45, 80, 60, 30, 90))
+names = ["A", "B", "C", "D", "E"]
+
+# 2. Convert into Pandas DataFrame
+df = pd.DataFrame({"Student": names, "Marks": marks})
+
+# 3. Filter Students with Marks > 50
+filtered_df = df.query("Marks > 50")
+
+print("Filtered Students (Marks > 50):")
+print(filtered_df)
+
+# 4. Plot Bar Chart for Filtered Students Only
+plt.figure(figsize=(7, 5))
+bars = plt.bar(
+    filtered_df["Student"], filtered_df["Marks"], color="seagreen", width=0.5
+)
+
+# 5. Add Title, Labels, and Value Annotations
+plt.title("Students Scoring Above 50", fontsize=14, fontweight="bold")
+plt.xlabel("Student Name", fontsize=12)
+plt.ylabel("Marks", fontsize=12)
+plt.ylim(0, 100)
+plt.bar_label(bars, padding=3)
+plt.grid(axis="y", linestyle="--", alpha=0.6)
+
+# Display the chart
+plt.tight_layout()
+plt.show()

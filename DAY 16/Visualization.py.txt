@@ -1,0 +1,62 @@
+ # Combined Visualization Dashboard
+Scenario:
+sales = np.array([100, 200, 150, 300])
+products = ["A", "B", "C", "D"]
+Task:
+● Create DataFrame
+● Plot:
+○ Line graph (trend)
+○ Bar chart (comparison)
+○ Pie chart (distribution)
+● Show all in single figure (subplots)
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+sales = np.array((100, 200, 150, 300))
+products = ["A", "B", "C", "D"]
+
+# 2. Create Pandas DataFrame
+df = pd.DataFrame({"Product": products, "Sales": sales})
+
+print("Product Sales DataFrame:")
+print(df)
+
+# 3. Create Single Figure with 3 Subplots (1 row, 3 columns)
+fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15, 5))
+fig.suptitle("Product Sales Dashboard", fontsize=16, fontweight="bold")
+
+# Subplot 1: Line Graph (Trend)
+ax1.plot(
+    df["Product"], df["Sales"], marker="o", color="royalblue", linewidth=2.5
+)
+ax1.set_title("Sales Trend")
+ax1.set_xlabel("Product")
+ax1.set_ylabel("Sales")
+ax1.grid(True, linestyle="--", alpha=0.6)
+
+# Subplot 2: Bar Chart (Comparison)
+bars = ax2.bar(df["Product"], df["Sales"], color="teal", width=0.5)
+ax2.set_title("Product Comparison")
+ax2.set_xlabel("Product")
+ax2.set_ylabel("Sales")
+ax2.set_ylim(0, 340)
+ax2.bar_label(bars, padding=3)
+
+# Subplot 3: Pie Chart (Distribution)
+ax3.pie(
+    df["Sales"],
+    labels=df["Product"],
+    autopct="%1.1f%%",
+    startangle=90,
+    colors=["#4CAF50", "#2196F3", "#FF9800", "#9C27B0"],
+)
+ax3.set_title("Sales Distribution")
+
+# Adjust spacing and display all charts in one window
+plt.tight_layout()
+plt.show()
+

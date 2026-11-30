@@ -1,0 +1,48 @@
+ # Pie Chart with Conditional Data
+Scenario:
+scores = np.array([40, 60, 80, 30, 90])
+Task:
+● Categorize into:
+○ Pass (>50)
+○ Fail (<=50)
+● Count using NumPy/Pandas
+● Plot pie chart for Pass vs Fail
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# 1. Input Data
+scores = np.array((40, 60, 80, 30, 90))
+
+# 2. Categorize into Pass (>50) and Fail (<=50) using NumPy
+status = np.where(scores > 50, "Pass", "Fail")
+
+# 3. Create DataFrame and Count Categories using Pandas
+df = pd.DataFrame({"Score": scores, "Status": status})
+counts = df["Status"].value_counts()
+
+print("Categorized Scores DataFrame:")
+print(df)
+print("\nPass vs Fail Count:")
+print(counts)
+
+# 4. Plot Pie Chart for Pass vs Fail
+plt.figure(figsize=(7, 7))
+plt.pie(
+    counts.values,
+    labels=counts.index,
+    autopct="%1.1f%%",
+    startangle=90,
+    colors=["#4CAF50", "#F44336"],
+)
+
+# 5. Add Title and Ensure Circular Shape
+plt.title("Pass (>50) vs Fail (<=50) Distribution", fontsize=14, fontweight="bold")
+plt.axis("equal")
+
+# Display the chart
+plt.tight_layout()
+plt.show()
+
