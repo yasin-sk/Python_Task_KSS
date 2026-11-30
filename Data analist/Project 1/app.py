@@ -1,213 +1,213 @@
-"""
-TrackPulse Analytics: Railway Gauge Modernization & Electrification Study
-Creates dataset automatically, displays 4 interactive graphs on screen, and saves PNGs.
-"""
+# ==============================================================================
+# PROJECT: RAILWAY GAUGE TRENDS - ALL 5 SCENARIOS (FIXED & COMPLETE)
+# ==============================================================================
 
-from pathlib import Path
-import numpy as np
+import os
 import pandas as pd
+import numpy as np
 import matplotlib.pyplot as plt
 
-# Unique multi-region synthetic dataset (2010–2024)
-DATASET_CSV = """Fiscal_Year,Region,Broad_Gauge_km,Standard_Gauge_km,Narrow_Gauge_km,Electrified_km,Freight_Load_MT
-2010,North,14200,450,1850,6200,210.5
-2010,South,11800,320,1420,5100,185.0
-2011,North,14550,610,1620,6850,224.2
-2011,South,12050,490,1280,5540,192.8
-2012,North,14900,820,1410,7400,238.0
-2012,South,12350,680,1110,6020,205.4
-2013,North,15320,1050,1190,8100,251.1
-2013,South,12700,910,950,6650,218.0
-2014,North,15780,1340,980,8950,266.7
-2014,South,13100,1180,790,7300,231.5
-2015,North,16200,1690,760,9800,280.4
-2015,South,13520,1490,620,8120,246.9
-2016,North,16650,2080,590,10950,295.0
-2016,South,13950,1840,480,9050,261.2
-2017,North,17100,2510,430,12200,312.8
-2017,South,14400,2230,350,10100,278.4
-2018,North,17580,2980,310,13600,330.1
-2018,South,14850,2670,240,11350,294.0
-2019,North,18020,3490,220,15100,348.6
-2019,South,15300,3150,160,12700,311.5
-2020,North,18300,3820,180,16150,339.2
-2020,South,15600,3490,120,13650,302.0
-2021,North,18790,4350,140,17600,368.4
-2021,South,16050,3980,90,14900,329.8
-2022,North,19250,4920,110,19200,392.1
-2022,South,16500,4510,65,16300,352.6
-2023,North,19720,5540,85,20950,418.5
-2023,South,16980,5090,45,17850,376.3
-2024,North,20180,6210,60,22800,445.0
-2024,South,17450,5720,30,19500,401.2
+CSV_FILENAME = "railway_tracks_data.csv"
+OUTPUT_FOLDER = "graphs"
+os.makedirs(OUTPUT_FOLDER, exist_ok=True)
+
+UNIQUE_DATASET = """Year,Broad Gauge,Metre Gauge,Narrow Gauge,Total
+1995-96,40620,18500,3790,62910
+1996-97,41970,17210,3680,62860
+1997-98,43080,15980,3610,62670
+1998-99,44210,15120,3500,62830
+1999-00,44380,15010,3390,62780
+2000-01,44770,14980,3310,63060
+2001-02,45090,14770,3280,63140
+2002-03,45620,14360,3140,63120
+2003-04,46800,13290,3120,63210
+2004-05,47740,12660,3060,63460
+2005-06,48570,11830,2930,63330
+2006-07,49820,10620,2880,63320
+2007-08,51080,9440,2750,63270
+2008-09,52800,8470,2740,64010
+2009-10,54250,7180,2540,63970
+2010-11,55180,6800,2470,64450
+2011-12,55950,6340,2310,64600
+2012-13,57140,5990,2310,65440
+2013-14,58170,5330,2300,65800
+2014-15,58820,4900,2290,66010
+2015-16,60510,3880,2290,66680
+2016-17,61680,3470,2210,67360
+2017-18,62040,3200,1690,66930
+2018-19,62890,2810,1660,67360
+2019-20,63950,2400,1600,67950
 """
 
+with open(CSV_FILENAME, "w", encoding="utf-8") as file:
+    file.write(UNIQUE_DATASET.strip() + "\n")
 
-class RailAnalyticsPipeline:
-    GAUGES = ["Broad_Gauge_km", "Standard_Gauge_km", "Narrow_Gauge_km"]
+# ==============================================================================
+# SCENARIO 1: BASIC DATA LOADING & CLEANING
+# ==============================================================================
+print("\n" + "=" * 70)
+print("SCENARIO 1: BASIC DATA LOADING & CLEANING")
+print("=" * 70)
 
-    def __init__(self, base_folder: Path):
-        self.csv_file = base_folder / "regional_rail_network.csv"
-        self.charts_dir = base_folder / "saved_charts"
-        self.charts_dir.mkdir(parents=True, exist_ok=True)
-        self.df = None
-        self.national_df = None
-        plt.style.use("ggplot")
+df = pd.read_csv(CSV_FILENAME)
+print("\n[Task 2a] First 5 rows:")
+print(df.head())
 
-    def prepare_data(self) -> None:
-        # Write CSV automatically if not already present
-        if not self.csv_file.exists():
-            self.csv_file.write_text(DATASET_CSV.strip() + "\n", encoding="utf-8")
-            print(f"[1/5] Dataset created at: {self.csv_file}")
+print("\n[Task 2b] Column names:", list(df.columns))
+print("\n[Task 3a] Missing values before cleaning:\n", df.isnull().sum())
 
-        raw = pd.read_csv(self.csv_file).dropna(how="all")
-        num_cols = self.GAUGES + ["Electrified_km", "Freight_Load_MT"]
-        raw[num_cols] = raw[num_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0)
-        raw["Fiscal_Year"] = raw["Fiscal_Year"].astype(int)
-        self.df = raw
+df = df.fillna(0)
+gauge_cols = ["Broad Gauge", "Metre Gauge", "Narrow Gauge"]
+for col in gauge_cols + ["Total"]:
+    df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
 
-        # Aggregate North + South into national annual figures
-        nat = (
-            raw.groupby("Fiscal_Year", as_index=False)[num_cols]
-            .sum()
-            .sort_values("Fiscal_Year")
-            .reset_index(drop=True)
-        )
-        nat["Total_Track_km"] = nat[self.GAUGES].sum(axis=1)
+print("\n[Task 4] Data types after conversion:\n", df.dtypes)
+df["Start_Year"] = df["Year"].str[:4].astype(int)
 
-        for col in self.GAUGES:
-            nat[col.replace("_km", "_Share")] = (nat[col] / nat["Total_Track_km"]) * 100
+# ==============================================================================
+# SCENARIO 2: SIMPLE VISUALIZATION (TOTAL TRACK GROWTH)
+# ==============================================================================
+print("\n" + "=" * 70)
+print("SCENARIO 2: SIMPLE VISUALIZATION (TOTAL TRACK GROWTH)")
+print("=" * 70)
 
-        nat["Electrified_Pct"] = (nat["Electrified_km"] / nat["Total_Track_km"]) * 100
-        self.national_df = nat
-        print(f"[2/5] Processed {len(raw)} regional rows across {len(nat)} fiscal years.")
+first_year_total = df["Total"].iloc[0]
+last_year_total = df["Total"].iloc[-1]
+net_growth = last_year_total - first_year_total
 
-    def chart_1_regional_trends(self) -> None:
-        """Graph 1: Side-by-side line charts for North vs South regions."""
-        fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
-        palette = ["#1f77b4", "#2ca02c", "#d62728"]
-        names = ["Broad Gauge", "Standard Gauge", "Narrow Gauge"]
+print(f"First Year ({df['Year'].iloc[0]}) Total : {first_year_total:,} km")
+print(f"Last Year  ({df['Year'].iloc[-1]}) Total : {last_year_total:,} km")
+print(f"Net Expansion          : +{net_growth:,} km (INCREASING trend)")
 
-        for idx, region in enumerate(["North", "South"]):
-            sub = self.df[self.df["Region"] == region].sort_values("Fiscal_Year")
-            for col, color, label in zip(self.GAUGES, palette, names):
-                axes[idx].plot(sub["Fiscal_Year"], sub[col], marker="o", color=color, label=label, linewidth=2)
-            axes[idx].set_title(f"{region} Zone Track Evolution", fontweight="bold")
-            axes[idx].set_xlabel("Fiscal Year")
+# ==============================================================================
+# SCENARIO 3: FILTERING + GROUPED BAR CHART (YEARS AFTER 2000)
+# ==============================================================================
+print("\n" + "=" * 70)
+print("SCENARIO 3: FILTERING + GROUPED BAR CHART (YEARS AFTER 2000)")
+print("=" * 70)
 
-        axes[0].set_ylabel("Track Length (km)")
-        axes[1].legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
-        fig.suptitle("Chart 1: Regional Gauge Transition (2010–2024)", fontsize=13, fontweight="bold")
-        plt.tight_layout()
-        plt.savefig(self.charts_dir / "chart1_regional_trends.png", dpi=150, bbox_inches="tight")
-        plt.show()
+modern_df = df[df["Start_Year"] > 2000]
+modern_gauges = modern_df[["Year"] + gauge_cols]
+post_2000_sums = modern_gauges[gauge_cols].sum()
 
-    def chart_2_share_composition(self) -> None:
-        """Graph 2: Stacked area chart showing percentage share shift."""
-        fig, ax = plt.subplots(figsize=(10, 5))
-        years = self.national_df["Fiscal_Year"]
-        shares = [
-            self.national_df["Broad_Gauge_Share"],
-            self.national_df["Standard_Gauge_Share"],
-            self.national_df["Narrow_Gauge_Share"],
-        ]
-        ax.stackplot(
-            years,
-            shares,
-            labels=["Broad Gauge (%)", "Standard Gauge (%)", "Narrow Gauge (%)"],
-            colors=["#2b5c8f", "#2ca02c", "#d62728"],
-            alpha=0.85,
-        )
-        ax.set_title("Chart 2: National Track Share Composition (%)", fontsize=13, fontweight="bold")
-        ax.set_xlabel("Fiscal Year")
-        ax.set_ylabel("Share of Total Network (%)")
-        ax.set_ylim(0, 100)
-        ax.legend(loc="lower left", facecolor="white")
-        plt.tight_layout()
-        plt.savefig(self.charts_dir / "chart2_share_composition.png", dpi=150)
-        plt.show()
+print("Cumulative Track-Kilometers (2001-02 to 2019-20):")
+print(post_2000_sums.to_string())
+print(f"Dominating gauge after 2000: {post_2000_sums.idxmax()}")
 
-    def chart_3_freight_correlation(self) -> None:
-        """Graph 3: Scatter plot + linear trendline of Standard Gauge vs Freight Load."""
-        fig, ax = plt.subplots(figsize=(9, 5))
-        x = self.national_df["Standard_Gauge_km"].to_numpy()
-        y = self.national_df["Freight_Load_MT"].to_numpy()
+# ==============================================================================
+# SCENARIO 4: FEATURE ENGINEERING + PIE CHART (OVERALL CONTRIBUTION)
+# ==============================================================================
+print("\n" + "=" * 70)
+print("SCENARIO 4: FEATURE ENGINEERING + PIE CHART (OVERALL SHARE)")
+print("=" * 70)
 
-        ax.scatter(x, y, s=75, color="#1f77b4", zorder=3, label="Observed Yearly Data")
-        m, b = np.polyfit(x, y, 1)
-        ax.plot(x, m * x + b, color="#ff7f0e", linewidth=2.5, label="Linear Regression Fit")
+all_time_totals = df[gauge_cols].sum()
+top_gauge_name = all_time_totals.idxmax()
+top_gauge_share = (all_time_totals.max() / all_time_totals.sum()) * 100
 
-        r_val = np.corrcoef(x, y)[0, 1]
-        ax.set_title(f"Chart 3: Standard Gauge vs. Freight Capacity (r = {r_val:.3f})", fontweight="bold")
-        ax.set_xlabel("Standard Gauge Track (km)")
-        ax.set_ylabel("Freight Carried (Million Tonnes)")
-        ax.legend()
-        plt.tight_layout()
-        plt.savefig(self.charts_dir / "chart3_freight_correlation.png", dpi=150)
-        plt.show()
+print(all_time_totals.to_string())
+print(f"Top Contributing Gauge: {top_gauge_name} ({top_gauge_share:.1f}% of all track)")
 
-    def chart_4_electrification_vs_narrow(self) -> None:
-        """Graph 4: Dual-axis chart of Electrification % vs Narrow Gauge retirement."""
-        fig, ax1 = plt.subplots(figsize=(10, 5))
-        years = self.national_df["Fiscal_Year"]
+# ==============================================================================
+# SCENARIO 5: ADVANCED ANALYSIS + MULTIPLE GRAPHS
+# ==============================================================================
+print("\n" + "=" * 70)
+print("SCENARIO 5: ADVANCED ANALYSIS + MULTIPLE GRAPHS")
+print("=" * 70)
 
-        ax1.plot(
-            years,
-            self.national_df["Electrified_Pct"],
-            color="#008080",
-            marker="s",
-            linewidth=2.5,
-            label="Electrified (%)",
-        )
-        ax1.set_xlabel("Fiscal Year")
-        ax1.set_ylabel("Electrified Track (%)", color="#008080", fontweight="bold")
-        ax1.tick_params(axis="y", labelcolor="#008080")
+df["% Broad Gauge"] = (df["Broad Gauge"] / df["Total"]) * 100
+df["% Metre Gauge"] = (df["Metre Gauge"] / df["Total"]) * 100
+df["% Narrow Gauge"] = (df["Narrow Gauge"] / df["Total"]) * 100
 
-        ax2 = ax1.twinx()
-        ax2.bar(
-            years,
-            self.national_df["Narrow_Gauge_km"],
-            color="#b22222",
-            alpha=0.3,
-            width=0.6,
-            label="Narrow Gauge (km)",
-        )
-        ax2.set_ylabel("Remaining Narrow Gauge (km)", color="#b22222", fontweight="bold")
-        ax2.tick_params(axis="y", labelcolor="#b22222")
-        ax2.grid(False)
+yearly_growth = np.diff(df["Total"].to_numpy())
+growth_years = df["Year"].to_numpy()[1:]
+max_growth_idx = int(np.argmax(yearly_growth))
 
-        plt.title("Chart 4: Electrification Growth vs. Narrow Gauge Phase-Out", fontweight="bold")
-        fig.tight_layout()
-        plt.savefig(self.charts_dir / "chart4_electrification_vs_narrow.png", dpi=150)
-        plt.show()
+print(f"Highest Yearly Growth: +{yearly_growth[max_growth_idx]:,} km in {growth_years[max_growth_idx]}")
+print("\nLong-Term Gauge Change (1995-96 vs. 2019-20):")
+for col in gauge_cols:
+    diff_km = df[col].iloc[-1] - df[col].iloc[0]
+    status = "EXPANDED" if diff_km > 0 else "DECLINED"
+    print(f"  • {col:<14}: {diff_km:+8,.0f} km ({status})")
 
-    def print_summary(self) -> None:
-        years_span = self.national_df["Fiscal_Year"].iloc[-1] - self.national_df["Fiscal_Year"].iloc[0]
-        print("\n" + "=" * 62)
-        print("RAILWAY GAUGE ANALYTICS SUMMARY (2010–2024)")
-        print("=" * 62)
-        for col in self.GAUGES:
-            start_v = self.national_df[col].iloc[0]
-            end_v = self.national_df[col].iloc[-1]
-            cagr = ((end_v / start_v) ** (1 / years_span) - 1) * 100
-            print(f"• {col:<20}: {start_v:>7,.0f} km -> {end_v:>7,.0f} km  (CAGR: {cagr:+.2f}%)")
-        print("-" * 62)
-        print(f"• All 4 charts saved in: {self.charts_dir.resolve()}")
-        print("=" * 62)
+start_bg_pct = df["% Broad Gauge"].iloc[0]
+end_bg_pct = df["% Broad Gauge"].iloc[-1]
+print(f"\nFINAL CONCLUSION: YES. Broad Gauge rose from {start_bg_pct:.1f}% to {end_bg_pct:.1f}%,")
+print("confirming a clear shift toward a single dominant gauge.")
 
-    def run(self) -> None:
-        self.prepare_data()
-        print("[3/5] Displaying Chart 1 & Chart 2 (close each chart window to see the next)...")
-        self.chart_1_regional_trends()
-        self.chart_2_share_composition()
-        print("[4/5] Displaying Chart 3 & Chart 4...")
-        self.chart_3_freight_correlation()
-        self.chart_4_electrification_vs_narrow()
-        print("[5/5] Generating summary report...")
-        self.print_summary()
+# ==============================================================================
+# DISPLAY ALL 5 CHARTS (CLOSE EACH WINDOW TO SEE THE NEXT ONE)
+# ==============================================================================
+print("\n[Opening 5 charts now — close each chart window (X) to view the next...]")
 
+# Chart 1 (Scenario 2): Line Graph
+plt.figure(figsize=(10, 5))
+plt.plot(df["Year"], df["Total"], marker="o", color="navy", linewidth=2)
+plt.title("Scenario 2: Growth of Total Railway Network Over Time (1995–2020)")
+plt.xlabel("Fiscal Year")
+plt.ylabel("Total Track Length (km)")
+plt.xticks(range(0, len(df), 3), df["Year"][::3], rotation=45)
+plt.grid(True, linestyle="--", alpha=0.6)
+plt.tight_layout()
+plt.savefig(os.path.join(OUTPUT_FOLDER, "scenario2_total_growth.png"))
+plt.show()
 
-if __name__ == "__main__":
-    project_folder = Path(__file__).resolve().parent
-    app = RailAnalyticsPipeline(base_folder=project_folder)
-    app.run()
+# Chart 2 (Scenario 3): Grouped Bar Chart
+x_idx = np.arange(len(modern_gauges))
+width = 0.26
+plt.figure(figsize=(12, 6))
+plt.bar(x_idx - width, modern_gauges["Broad Gauge"], width, label="Broad Gauge", color="#1f77b4")
+plt.bar(x_idx,         modern_gauges["Metre Gauge"], width, label="Metre Gauge", color="#ff7f0e")
+plt.bar(x_idx + width, modern_gauges["Narrow Gauge"], width, label="Narrow Gauge", color="#2ca02c")
+plt.title("Scenario 3: Comparison of Railway Gauges After Year 2000")
+plt.xlabel("Fiscal Year")
+plt.ylabel("Track Length (km)")
+plt.xticks(x_idx, modern_gauges["Year"], rotation=45)
+plt.legend()
+plt.tight_layout()
+plt.savefig(os.path.join(OUTPUT_FOLDER, "scenario3_grouped_bar.png"))
+plt.show()
+
+# Chart 3 (Scenario 4): Pie Chart
+plt.figure(figsize=(7, 7))
+plt.pie(
+    all_time_totals,
+    labels=all_time_totals.index,
+    autopct="%1.1f%%",
+    startangle=140,
+    explode=(0.06, 0, 0),
+    colors=["#1f77b4", "#ff7f0e", "#2ca02c"],
+)
+plt.title("Scenario 4: Historical Share of Each Railway Gauge (1995–2020)")
+plt.tight_layout()
+plt.savefig(os.path.join(OUTPUT_FOLDER, "scenario4_contribution_pie.png"))
+plt.show()
+
+# Chart 4 (Scenario 5a): Percentage Composition Line Graph
+plt.figure(figsize=(11, 5))
+plt.plot(df["Year"], df["% Broad Gauge"], marker="o", label="% Broad Gauge", color="#1f77b4", linewidth=2)
+plt.plot(df["Year"], df["% Metre Gauge"], marker="s", label="% Metre Gauge", color="#ff7f0e", linewidth=2)
+plt.plot(df["Year"], df["% Narrow Gauge"], marker="^", label="% Narrow Gauge", color="#2ca02c", linewidth=2)
+plt.title("Scenario 5a: Percentage Share Trend of Railway Gauges (1995–2020)")
+plt.xlabel("Fiscal Year")
+plt.ylabel("Percentage of Total Network (%)")
+plt.xticks(range(0, len(df), 3), df["Year"][::3], rotation=45)
+plt.legend()
+plt.grid(True, linestyle="--", alpha=0.6)
+plt.tight_layout()
+plt.savefig(os.path.join(OUTPUT_FOLDER, "scenario5a_percentage_line.png"))
+plt.show()
+
+# Chart 5 (Scenario 5b): Stacked Bar Chart
+plt.figure(figsize=(11, 5))
+plt.bar(df["Year"], df["Broad Gauge"], label="Broad Gauge", color="#1f77b4")
+plt.bar(df["Year"], df["Metre Gauge"], bottom=df["Broad Gauge"], label="Metre Gauge", color="#ff7f0e")
+plt.bar(df["Year"], df["Narrow Gauge"], bottom=df["Broad Gauge"] + df["Metre Gauge"], label="Narrow Gauge", color="#2ca02c")
+plt.title("Scenario 5b: Stacked Composition of Total Railway Track (km)")
+plt.xlabel("Fiscal Year")
+plt.ylabel("Track Length (km)")
+plt.xticks(range(0, len(df), 3), df["Year"][::3], rotation=45)
+plt.legend()
+plt.tight_layout()
+plt.savefig(os.path.join(OUTPUT_FOLDER, "scenario5b_stacked_bar.png"))
+plt.show()
