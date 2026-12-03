@@ -1,0 +1,46 @@
+# Import libraries
+from random import randint
+from sklearn.linear_model import LinearRegression
+
+# Create training dataset limits
+TRAIN_SET_LIMIT = 1000
+TRAIN_SET_COUNT = 100
+
+# Create empty lists
+TRAIN_INPUT = list()
+TRAIN_OUTPUT = list()
+
+# Generate training data
+for i in range(TRAIN_SET_COUNT):
+
+    a = randint(0, TRAIN_SET_LIMIT)
+    b = randint(0, TRAIN_SET_LIMIT)
+    c = randint(0, TRAIN_SET_LIMIT)
+
+    # Calculate output
+    op = (10*a) + (2*b) + (3*c)
+
+    TRAIN_INPUT.append([a, b, c])
+    TRAIN_OUTPUT.append(op)
+
+# Create Linear Regression model
+predictor = LinearRegression(n_jobs=-1)
+
+# Train the model
+predictor.fit(
+    X=TRAIN_INPUT,
+    y=TRAIN_OUTPUT
+)
+
+# Create testing data
+X_TEST = [[10, 20, 30]]
+
+# Predict output
+outcome = predictor.predict(X=X_TEST)
+
+# Get coefficients
+coefficients = predictor.coef_
+
+# Print results
+print('Outcome: {}'.format(outcome))
+print('Coefficients: {}'.format(coefficients))
