@@ -1,0 +1,5 @@
+model,holdout_acc,holdout_macroF1,cv5_macroF1_mean,cv5_std
+KNN (k=9),0.924,0.75,0.694,0.052
+Logistic Regression,0.902,0.783,0.774,0.021
+Random Forest,0.978,0.944,0.958,0.019
+Gradient Boosting,0.989,0.974,0.967,0.012
